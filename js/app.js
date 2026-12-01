@@ -264,6 +264,15 @@ function currentNickname() {
   }
 }
 
+/** 历史记录再分享的云端 key：与 js/cloud-client.js 的 juyingOrderKey 同式。
+ * rec.k 就是交卷时存的答案串（state.answers.join(",")），rec.nick 是存记录时
+ * 的昵称（已是 ResultKit 清洗过的称呼，分享流程用的也是同一个值，不再归一化）。
+ * 缺 nick 或缺 k 时返回 null：没有精确 key 的记录不显示「分享结果」。 */
+function juyingShareKey(rec) {
+  if (!rec || !rec.nick || !rec.k) return null;
+  return `juying:${rec.nick}:${rec.k}`;
+}
+
 function mountReportCloud() {
   const slot = app.querySelector("[data-cloud-slot]");
   if (!slot || !complete()) return;
@@ -396,7 +405,7 @@ function onKey(event) {
   next.focus();
 }
 
-if (RK) RK.configure({ id: "juying", title: "巨婴测评", start: ["[data-action=start]"], onRestart: restart, capture: () => RK.capture(app.querySelector(".sheet") || app, { skip: ".actions" }) });
+if (RK) RK.configure({ id: "juying", title: "巨婴测评", start: ["[data-action=start]"], onRestart: restart, shareKeyOf: juyingShareKey, capture: () => RK.capture(app.querySelector(".sheet") || app, { skip: ".actions" }) });
 load();
 app.addEventListener("click", onClick);
 app.addEventListener("keydown", onKey);
